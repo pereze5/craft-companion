@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { invoke } from "@tauri-apps/api/core";
+  import { DATA_CHANGED_EVENT } from "$lib/appEvents";
 
   export let projectId: number;
 
