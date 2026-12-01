@@ -12,9 +12,10 @@
   "app": {
     "windows": [
       {
+        "label": "main",
         "title": "Craft Companion",
         "width": 800,
-        "height": 600
+        "height": 480
       }
     ],
     "security": {
