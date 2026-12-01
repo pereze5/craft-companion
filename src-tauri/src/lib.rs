@@ -3,49 +3,12 @@ mod db;
 
 use tauri::Manager;
 
-/// Start full-screen on the cyberdeck, windowed elsewhere.
-///
-/// * `--fullscreen` always starts full-screen (used by the autostart entry).
-/// * `--windowed` always starts in a normal window.
-/// * Otherwise: full-screen when the screen is small (600 logical px tall or
-///   less), e.g. the 800x480 cyberdeck display, and windowed on a laptop.
-///
-/// F11 toggles full-screen at any time (handled in `+layout.svelte`).
-fn apply_startup_fullscreen(app: &tauri::App) {
-    let Some(window) = app.get_webview_window("main") else {
-        return;
-    };
-
-    let args: Vec<String> = std::env::args().collect();
-    let force_windowed = args.iter().any(|a| a == "--windowed");
-    let force_fullscreen = args.iter().any(|a| a == "--fullscreen");
-
-    let small_screen = window
-        .current_monitor()
-        .ok()
-        .flatten()
-        .or_else(|| window.primary_monitor().ok().flatten())
-        .map(|monitor| {
-            let height = monitor.size().height as f64 / monitor.scale_factor();
-            height <= 600.0
-        })
-        .unwrap_or(false);
-
-    if !force_windowed && (force_fullscreen || small_screen) {
-        if let Err(e) = window.set_fullscreen(true) {
-            eprintln!("Could not switch to full-screen: {e}");
-        }
-    }
-}
-
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
-            apply_startup_fullscreen(app);
-
             let app_handle = app.handle().clone();
 
             tauri::async_runtime::block_on(async move {
